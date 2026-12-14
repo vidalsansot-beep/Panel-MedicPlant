@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de control MedicPlant</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== Barra superior ===== -->
+  <header class="topbar">
+    <button id="btn-menu" class="btn-menu" aria-label="Abrir menú">&#9776;</button>
+    <img src="img/logo.png" alt="Logo de MedicPlant, medicina tradicional" class="logo">
+    <h1 class="titulo">Panel de control <span>MedicPlant</span></h1>
+    <p id="fecha" class="fecha"></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== Menu lateral ===== -->
+    <nav id="menu" class="menu" aria-label="Navegación principal">
+      <button class="nav-btn activo" data-vista="ventas"><b>1</b> Ventas</button>
+      <button class="nav-btn" data-vista="inventario"><b>2</b> Inventario</button>
+      <button class="nav-btn" data-vista="empleados"><b>3</b> Equipo</button>
+      <p class="ayuda-teclado">
+        Atajos de teclado:<br>
+        <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> cambiar vista<br>
+        <kbd>/</kbd> buscar<br>
+        <kbd>F</kbd> filtros<br>
+        <kbd>Esc</kbd> cerrar detalle
+      </p>
+    </nav>
+
+    <main class="contenido">
+
+      <!-- ==================== VISTA VENTAS ==================== -->
+      <section id="vista-ventas" class="vista">
+        <div class="encabezado-vista">
+          <h2>Ventas</h2>
+          <button id="btn-filtros" class="btn">Filtros</button>
+        </div>
+
+        <div id="panel-filtros" class="panel-filtros">
+          <label>Periodo
+            <select id="filtro-periodo">
+              <option value="12">Últimos 12 meses</option>
+              <option value="6">Últimos 6 meses</option>
+              <option value="3">Últimos 3 meses</option>
+            </select>
+          </label>
+          <label>Canal de venta
+            <select id="filtro-canal">
+              <option value="Todos">Todos los canales</option>
+              <option value="Consultorio">Consultorio</option>
+              <option value="Tienda">Tienda</option>
+              <option value="Online">En línea</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="kpis" id="kpis-ventas">
+          <article class="kpi"><h3>Ventas totales</h3><p class="valor" id="kpi-total" data-tipo="dinero">0</p></article>
+          <article class="kpi"><h3>Ventas realizadas</h3><p class="valor" id="kpi-pedidos" data-tipo="numero">0</p></article>
+          <article class="kpi"><h3>Ticket promedio</h3><p class="valor" id="kpi-ticket" data-tipo="dinero">0</p></article>
+          <article class="kpi"><h3>Crecimiento</h3><p class="valor" id="kpi-crec" data-tipo="porcentaje">0</p></article>
+        </div>
+
+        <div class="tarjeta">
+          <h3>Ventas por mes <small>(haz clic en una barra para ver el detalle)</small></h3>
+          <div id="grafica-ventas" class="grafica"></div>
+          <div id="detalle-ventas" class="detalle"></div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>Ventas por categoría de producto</h3>
+          <div id="grafica-categorias" class="categorias"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA INVENTARIO ==================== -->
+      <section id="vista-inventario" class="vista oculto">
+        <div class="encabezado-vista">
+          <h2>Inventario</h2>
+          <button id="btn-exportar" class="btn">Exportar CSV</button>
+        </div>
+
+        <div id="alerta-stock" class="alerta oculto"></div>
+
+        <div class="kpis">
+          <article class="kpi"><h3>Productos</h3><p class="valor" id="kpi-productos" data-tipo="numero">0</p></article>
+          <article class="kpi"><h3>Valor del inventario</h3><p class="valor" id="kpi-valor" data-tipo="dinero">0</p></article>
+          <article class="kpi"><h3>Bajo stock</h3><p class="valor" id="kpi-bajo" data-tipo="numero">0</p></article>
+        </div>
+
+        <div class="tarjeta">
+          <div class="barra-herramientas">
+            <input type="text" id="buscar-inv" class="buscar" placeholder="Buscar producto (presiona / para enfocar)">
+            <select id="filtro-estado">
+              <option value="todos">Todos los estados</option>
+              <option value="ok">Disponible</option>
+              <option value="bajo">Bajo stock</option>
+              <option value="agotado">Agotado</option>
+            </select>
+          </div>
+          <div class="tabla-contenedor">
+            <table id="tabla-inv">
+              <thead>
+                <tr>
+                  <th data-col="id">ID</th>
+                  <th data-col="producto">Producto</th>
+                  <th data-col="categoria">Categoría</th>
+                  <th data-col="stock">Stock</th>
+                  <th data-col="precio">Precio</th>
+                  <th data-col="estado">Estado</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="sin-resultados-inv" class="vacio oculto">No se encontraron productos.</p>
+          <div id="detalle-inv" class="detalle"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA EMPLEADOS ==================== -->
+      <section id="vista-empleados" class="vista oculto">
+        <div class="encabezado-vista">
+          <h2>Rendimiento del equipo</h2>
+        </div>
+
+        <div class="kpis">
+          <article class="kpi"><h3>Rendimiento promedio</h3><p class="valor" id="kpi-rend" data-tipo="porcentaje">0</p></article>
+          <article class="kpi"><h3>Asistencia promedio</h3><p class="valor" id="kpi-asist" data-tipo="porcentaje">0</p></article>
+          <article class="kpi"><h3>Mejor desempeño</h3><p class="valor texto" id="kpi-mejor">-</p></article>
+        </div>
+
+        <div class="tarjeta">
+          <div class="barra-herramientas">
+            <input type="text" id="buscar-emp" class="buscar" placeholder="Buscar integrante o área">
+          </div>
+          <div id="lista-empleados" class="lista-emp"></div>
+          <p id="sin-resultados-emp" class="vacio oculto">No se encontraron integrantes.</p>
+          <div id="detalle-emp" class="detalle"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Tooltip compartido por las graficas -->
+  <div id="tooltip" class="tooltip"></div>
+
+  <footer class="pie">MedicPlant · Medicina tradicional · Datos simulados con fines didácticos</footer>
+
+  <script src="js/jquery.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
